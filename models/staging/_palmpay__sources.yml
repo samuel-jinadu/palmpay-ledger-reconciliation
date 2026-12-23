@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: raw_palmpay
+    database: analytics
+    schema: raw
+    tables:
+      - name: users
+        description: "Raw wallet user profiles with KYC tier and account status."
+      - name: ledger_txns
+        description: "Raw immutable wallet ledger transactions."
+      - name: bank_settlements
+        description: "Raw bank settlement records corresponding to settled transactions."

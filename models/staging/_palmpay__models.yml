@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: stg_palmpay__users
+    description: "Cleaned and typed user records."
+    columns:
+      - name: user_id
+        tests:
+          - unique
+          - not_null
+      - name: kyc_tier
+        tests:
+          - accepted_values:
+              values: ['TIER_1', 'TIER_2', 'TIER_3']
+      - name: account_status
+        tests:
+          - accepted_values:
+              values: ['ACTIVE', 'FROZEN']
+
+  - name: stg_palmpay__ledger_txns
+    description: "Cleaned and typed ledger transactions."
+    columns:
+      - name: txn_id
+        tests:
+          - unique
+          - not_null
+      - name: user_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_palmpay__users')
+              field: user_id
+      - name: status
+        tests:
+          - accepted_values:
+              values: ['SUCCESS', 'FAILED', 'PENDING']
+
+  - name: stg_palmpay__bank_settlements
+    description: "Cleaned and typed bank settlement entries."
+    columns:
+      - name: settlement_id
+        tests:
+          - unique
+          - not_null
+      - name: ledger_txn_id
+        tests:
+          - not_null
+          - unique
+          - relationships:
+              to: ref('stg_palmpay__ledger_txns')
+              field: txn_id
