@@ -6,3 +6,6 @@ pgdata/*
 target/
 dbt_packages/
 logs/
+
+pack.sh
+project_snapshot.txt
