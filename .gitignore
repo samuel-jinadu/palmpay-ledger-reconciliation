@@ -1,0 +1,8 @@
+.venv
+pgdata/*
+!pgdata/.gitkeep
+
+# profiles.yml local dev exprimentation with postgres imagess
+target/
+dbt_packages/
+logs/
