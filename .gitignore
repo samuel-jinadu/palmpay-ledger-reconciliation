@@ -9,3 +9,5 @@ logs/
 
 pack.sh
 project_snapshot.txt
+dbt_internal_packages/
+.user.yml
