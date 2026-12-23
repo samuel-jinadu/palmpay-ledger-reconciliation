@@ -1,4 +1,4 @@
-project:
+palmpay_ledger:
   target: dev
   outputs:
     dev:
