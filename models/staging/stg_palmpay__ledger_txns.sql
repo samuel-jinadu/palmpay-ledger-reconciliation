@@ -10,8 +10,8 @@ renamed as (
         amount_ngn::numeric(18, 2) as amount_ngn,
         fee_ngn::numeric(18, 2) as fee_ngn,
         status::text as status,
-        created_at::timestamp as created_at,
-        updated_at::timestamp as updated_at
+        (created_at::timestamp at time zone 'Africa/Lagos') as created_at_wat,
+        (updated_at::timestamp at time zone 'Africa/Lagos') as updated_at_wat
     from source
 )
 

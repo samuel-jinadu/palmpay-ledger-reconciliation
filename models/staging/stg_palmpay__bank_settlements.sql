@@ -7,7 +7,7 @@ renamed as (
         settlement_id::text as settlement_id,
         ledger_txn_id::uuid as ledger_txn_id,
         settled_amount_ngn::numeric(18, 2) as settled_amount_ngn,
-        settled_at::timestamp as settled_at
+        (settled_at::timestamp at time zone 'Africa/Lagos') as settled_at_wat
     from source
 )
 

@@ -8,7 +8,7 @@ renamed as (
         full_name::text as full_name,
         kyc_tier::text as kyc_tier,
         account_status::text as account_status,
-        updated_at::timestamp as updated_at
+        (updated_at::timestamp at time zone 'Africa/Lagos') as updated_at_wat
     from source
 )
 

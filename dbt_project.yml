@@ -19,3 +19,6 @@ models:
   palmpay_ledger:
     staging:
       +materialized: view
+
+on-run-start:
+  - "SET TIME ZONE 'Africa/Lagos';"
