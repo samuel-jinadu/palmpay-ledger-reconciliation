@@ -1,0 +1,21 @@
+name: 'palmpay_ledger'
+version: '1.0.0'
+config-version: 2
+
+profile: 'palmpay_ledger'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+macro-paths: ["macros"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  palmpay_ledger:
+    staging:
+      +materialized: view
