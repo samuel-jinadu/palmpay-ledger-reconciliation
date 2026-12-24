@@ -13,12 +13,23 @@ models:
         description: "{{ doc('kyc_tier') }}"
         tests:
           - accepted_values:
-              values: ['TIER_1', 'TIER_2', 'TIER_3']
+              arguments:
+                values: ['TIER_1', 'TIER_2', 'TIER_3']
       - name: account_status
         description: "{{ doc('account_status') }}"
         tests:
           - accepted_values:
-              values: ['ACTIVE', 'FROZEN']
+              arguments:
+                values: ['ACTIVE', 'FROZEN']
+      - name: full_name
+        description: "{{ doc('full_name') }}"
+        tests:
+          - not_null
+      - name: updated_at_wat
+        description: "{{ doc('updated_at_wat') }}"
+        tests:
+          - not_null
+
 
   - name: stg_palmpay__ledger_txns
     description: "Cleaned and typed ledger transactions."
@@ -33,18 +44,21 @@ models:
         tests:
           - not_null
           - relationships:
-              to: ref('stg_palmpay__users')
-              field: user_id
+              arguments:
+                to: ref('stg_palmpay__users')
+                field: user_id
       - name: status
         description: "{{ doc('status') }}"
         tests:
           - accepted_values:
-              values: ['SUCCESS', 'FAILED', 'PENDING']
+              arguments:
+                values: ['SUCCESS', 'FAILED', 'PENDING']
       - name: txn_type
         description: "{{ doc('txn_type') }}"
         tests:
           - accepted_values:
-              values: ["TRANSFER", "BILL_PAYMENT", "AIRTIME"]
+              arguments:
+                values: ["TRANSFER", "BILL_PAYMENT", "AIRTIME"]
       - name: amount_ngn
         description: "{{ doc('amount_ngn') }}"
         tests: &positive_amount
@@ -77,8 +91,9 @@ models:
           - not_null
           - unique
           - relationships:
-              to: ref('stg_palmpay__ledger_txns')
-              field: txn_id
+              arguments:
+                to: ref('stg_palmpay__ledger_txns')
+                field: txn_id
       - name: settled_amount_ngn
         description: "{{ doc('settled_amount_ngn') }}"
         tests: *positive_amount

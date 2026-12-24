@@ -1,0 +1,165 @@
+version: 2
+
+models:
+  - name: dim_users
+    description: >
+      User dimension containing one row per registered wallet user with their
+      KYC tier and account status.
+
+    columns:
+      - name: user_id
+        description: "{{ doc('user_id') }}"
+        tests:
+          - unique
+          - not_null
+
+      - name: full_name
+        description: "{{ doc('full_name') }}"
+        tests:
+          - not_null
+
+      - name: kyc_tier
+        description: "{{ doc('kyc_tier') }}"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['TIER_1', 'TIER_2', 'TIER_3']
+
+      - name: account_status
+        description: "{{ doc('account_status') }}"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ACTIVE', 'FROZEN']
+
+      - name: updated_at_wat
+        description: "{{ doc('updated_at_wat') }}"
+        tests:
+          - not_null
+
+
+  - name: fct_ledger_txns
+    description: >
+      Fact table of enriched ledger transactions. Adds a deterministic surrogate
+      key (`_key`) for downstream joining.
+
+    columns:
+      - name: _key
+        description: "{{ doc('surrogate_key') }}"
+        tests:
+          - unique
+          - not_null
+
+      - name: txn_id
+        description: "{{ doc('txn_id') }}"
+        tests:
+          - unique
+          - not_null
+
+      - name: user_id
+        description: "{{ doc('user_id') }}"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
+
+      - name: txn_type
+        description: "{{ doc('txn_type') }}"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["TRANSFER", "BILL_PAYMENT", "AIRTIME"]
+
+      - name: amount_ngn
+        description: "{{ doc('amount_ngn') }}"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+
+      - name: fee_ngn
+        description: "{{ doc('fee_ngn') }}"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+
+      - name: status
+        description: "{{ doc('status') }}"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['SUCCESS', 'FAILED', 'PENDING']
+
+      - name: created_at_wat
+        description: "{{ doc('created_at_wat') }}"
+        tests:
+          - not_null
+
+      - name: has_fee_mismatch
+        description: "{{ doc('has_fee_mismatch') }}"
+        tests:
+          - not_null
+
+      - name: is_frozen_user_txn
+        description: "{{ doc('is_frozen_user_txn') }}"
+        tests:
+          - not_null
+
+
+  - name: fct_settlement_recon
+    description: >
+      Fact table of ledger/bank settlement reconciliation results, including
+      per-row reconciliation status and amount differences.
+
+    columns:
+      - name: recon_txn_id
+        description: "{{ doc('recon_txn_id') }}"
+        tests:
+          - unique
+          - not_null
+
+      - name: txn_id
+        description: "{{ doc('txn_id') }}"
+
+      - name: settlement_id
+        description: "{{ doc('settlement_id') }}"
+        tests:
+          - unique
+
+      - name: ledger_txn_id
+        description: "{{ doc('ledger_txn_id') }}"
+
+      - name: settlement_lag_hours
+        description: "{{ doc('settlement_lag_hours') }}"
+
+      - name: has_amount_mismatch
+        description: "{{ doc('has_amount_mismatch') }}"
+        tests:
+          - not_null
+
+      - name: amount_diff_ngn
+        description: "{{ doc('amount_diff_ngn') }}"
+        tests:
+          - not_null
+
+      - name: recon_status
+        description: "{{ doc('recon_status') }}"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - MATCHED
+                  - AMOUNT_BREAK
+                  - MISSING_SETTLEMENT
+                  - UNEXPECTED_SETTLEMENT
+                  - NON_SETTLED_STATE
