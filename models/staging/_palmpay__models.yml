@@ -5,14 +5,17 @@ models:
     description: "Cleaned and typed user records."
     columns:
       - name: user_id
+        description: "{{ doc('user_id') }}"
         tests:
           - unique
           - not_null
       - name: kyc_tier
+        description: "{{ doc('kyc_tier') }}"
         tests:
           - accepted_values:
               values: ['TIER_1', 'TIER_2', 'TIER_3']
       - name: account_status
+        description: "{{ doc('account_status') }}"
         tests:
           - accepted_values:
               values: ['ACTIVE', 'FROZEN']
@@ -21,31 +24,68 @@ models:
     description: "Cleaned and typed ledger transactions."
     columns:
       - name: txn_id
+        description: "{{ doc('txn_id') }}"
         tests:
           - unique
           - not_null
       - name: user_id
+        description: "{{ doc('user_id') }}"
         tests:
           - not_null
           - relationships:
               to: ref('stg_palmpay__users')
               field: user_id
       - name: status
+        description: "{{ doc('status') }}"
         tests:
           - accepted_values:
               values: ['SUCCESS', 'FAILED', 'PENDING']
+      - name: txn_type
+        description: "{{ doc('txn_type') }}"
+        tests:
+          - accepted_values:
+              values: ["TRANSFER", "BILL_PAYMENT", "AIRTIME"]
+      - name: amount_ngn
+        description: "{{ doc('amount_ngn') }}"
+        tests: &positive_amount
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: fee_ngn
+        description: "{{ doc('fee_ngn') }}"
+        tests: *positive_amount
+
 
   - name: stg_palmpay__bank_settlements
     description: "Cleaned and typed bank settlement entries."
+    tests:
+      - dbt_utils.recency:
+          arguments:
+            datepart: day
+            field: settled_at_wat
+            interval: 15
     columns:
       - name: settlement_id
+        description: "{{ doc('settlement_id') }}"
         tests:
           - unique
           - not_null
       - name: ledger_txn_id
+        description: "{{ doc('ledger_txn_id') }}"
         tests:
           - not_null
           - unique
           - relationships:
               to: ref('stg_palmpay__ledger_txns')
               field: txn_id
+      - name: settled_amount_ngn
+        description: "{{ doc('settled_amount_ngn') }}"
+        tests: *positive_amount
+      - name: settled_at_wat
+        description: "{{ doc('settled_at_wat') }}"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "<= now()"
